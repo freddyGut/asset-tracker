@@ -2,6 +2,8 @@ from django.db import models
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.urls import reverse
+from django.core.validators import RegexValidator
+from django.utils.text import slugify
 
 
 class Category(models.Model):
@@ -59,12 +61,38 @@ class Location(models.Model):
             node = node.parent
 
 
+class Status(models.Model):
+    name = models.CharField("name", max_length=50, unique=True)
+    slug = models.SlugField("slug", max_length=50, unique=True, editable=False)
+    color = models.CharField(
+        "badge color",
+        max_length=7,
+        default="#e4e7eb",
+        validators=[RegexValidator(r"^#[0-9a-fA-F]{6}$", "Enter a color like #1s2b3c")],
+    )
+    # built-in statuses cannot be deleted or renamed: the dashboard relies on them
+    is_system = models.BooleanField("built-in", default=False, editable=False)
+
+    class Meta:
+        verbose_name = "status"
+        verbose_name_plural = "statuses"
+        ordering = ["name"]
+    
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = slugify(self.name) or "status"
+            slug, n = base, 2
+            while Status.objects.filter(slug=slug).exists():
+                slug = f"{base}-{n}"
+                n += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
+
+
 class Asset(models.Model):
-    class Status(models.TextChoices):
-        AVAILABLE = "available", "Available"
-        IN_USE = "in_use", "In Use"
-        MAINTENANCE = "maintenance", "In Maintenance"
-        RETIRED = "retired", "Retired"
 
     tag = models.CharField(
         "asset tag",
@@ -88,11 +116,11 @@ class Asset(models.Model):
         on_delete=models.PROTECT,
         related_name="assets",
     )
-    status = models.CharField(
-        "status",
-        max_length=20,
-        choices=Status.choices,
-        default=Status.AVAILABLE,
+    status = models.ForeignKey(
+        Status,
+        verbose_name="status",
+        on_delete=models.PROTECT,  # a status still in use cannot be deleted
+        related_name="assets",
     )
     serial_number = models.CharField("serial number", max_length=100, blank=True)
     purchase_date = models.DateField("purchase date", null=True, blank=True)

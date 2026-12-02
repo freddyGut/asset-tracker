@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Asset, Category, Location
+from .models import Asset, Category, Location, Status
 
 
 class AssetForm(forms.ModelForm):
@@ -29,6 +29,15 @@ class AssetForm(forms.ModelForm):
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # A model-level default is not possible with a ForeignKey, so new assets
+        # start as "Available" through the form's initial value.
+        if not self.instance.pk:
+            self.fields["status"].initial = (
+                Status.objects.filter(slug="available").values_list("pk", flat=True).first()
+            )
+
 
 class AssetFilterForm(forms.Form):
     """Search/filter bar of the asset list, submitted via GET."""
@@ -48,9 +57,10 @@ class AssetFilterForm(forms.Form):
         required = False,
         empty_label = "All locations"
     )
-    status = forms.ChoiceField(
-        choices = [("", "All statuses"), *Asset.Status.choices],
-        required = False
+    status = forms.ModelChoiceField(
+        queryset=Status.objects.all(),
+        required=False,
+        empty_label="All statuses",
     )
 
 
@@ -68,3 +78,10 @@ class AssetLimitedForm(forms.ModelForm):
         widgets = {
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
+
+
+class StatusForm(forms.ModelForm):
+    class Meta:
+        model = Status
+        fields = ["name", "color"]
+        widgets = {"color": forms.TextInput(attrs={"type": "color"})}

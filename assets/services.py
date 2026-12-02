@@ -37,9 +37,9 @@ def log_asset_changes (old, new, user, changed_fields):
         # es: (MOVED, "Milan warehouse", "Rome office")
         entries.append((events.MOVED, str(old.location), str(new.location)))
 
-    if old.status != new.status:
+    if old.status_id != new.status_id:
         # es: (STATUS_CHANGED, "In use", "In maintainance")
-        entries.append((events.STATUS_CHANGED, old.get_status_display(), new.get_status_display()))
+        entries.append((events.STATUS_CHANGED, str(old.status), str(new.status)))
 
     if old.assigned_to_id != new.assigned_to_id:
         # this field might be empty. Daniel (id=45) changes job and brings back the iPad (now... assigned_to=None)

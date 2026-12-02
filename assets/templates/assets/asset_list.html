@@ -31,7 +31,7 @@
         <td><a href="{{ asset.get_absolute_url }}">{{ asset.name }}</a></td>
         <td>{{ asset.category }}</td>
         <td>{{ asset.location }}</td>
-        <td><span class="badge badge-{{ asset.status }}">{{ asset.get_status_display }}</span></td>
+        <td><span class="badge" style="background: {{ asset.status.color }}">{{ asset.status.name }}</span></td>
         <td>{{ asset.assigned_to|default:"—" }}</td>
       </tr>
     {% empty %}

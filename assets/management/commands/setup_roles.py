@@ -7,12 +7,14 @@ MANAGER_PERMISSIONS = [
     "add_category", "change_category", "delete_category", "view_category",
     "add_location", "change_location", "delete_location", "view_location",
     "view_assethistory",
+    "add_status", "change_status", "delete_status", "view_status",
 ]
 
 AUTHORIZED_USER_PERMISSIONS = [
     "view_asset", "change_asset",
     "view_category", "view_location",
     "view_assethistory",
+    "view_status",
 ]
 
 

@@ -1,12 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, ProtectedError, Q
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from .forms import AssetFilterForm, AssetForm, AssetLimitedForm
-from .models import Asset, AssetHistory
+from .forms import AssetFilterForm, AssetForm, AssetLimitedForm, StatusForm
+from .models import Asset, AssetHistory, Status
 from .services import log_asset_changes
 
 
@@ -21,7 +22,7 @@ class AssetListView(PermissionRequiredMixin, ListView):
         """Apply the search/filter form to the asset queryset."""
         # select_related fetches the foreign keys with a JOIN in the same query,
         # avoiding one extra query per row (the N+1 problem).
-        queryset = super().get_queryset().select_related("category", "location", "assigned_to")
+        queryset = super().get_queryset().select_related("category", "location", "assigned_to", "status")
 
         self.filter_form = AssetFilterForm(self.request.GET)
         if self.filter_form.is_valid():
@@ -62,7 +63,7 @@ class AssetDetailView(PermissionRequiredMixin, DetailView):
     permission_required = "assets.view_asset"
 
     model = Asset
-    queryset = Asset.objects.select_related("category", "location", "assigned_to")
+    queryset = Asset.objects.select_related("category", "location", "assigned_to", "status")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -102,7 +103,7 @@ class AssetUpdateView(PermissionRequiredMixin, UpdateView):
     def form_valid(self, form):
         # Validation has already written the new values into self.object (in memory),
         # so the "before" snapshot must be re-read from the database.
-        old = Asset.objects.select_related("location", "assigned_to").get(pk=self.object.pk)
+        old = Asset.objects.select_related("location", "assigned_to", "status").get(pk=self.object.pk)
 
         with transaction.atomic():
             response = super().form_valid(form)
@@ -120,4 +121,58 @@ class AssetDeleteView(PermissionRequiredMixin, DeleteView):
         label = str(self.object)  # captured before the row is deleted
         response = super().form_valid(form)
         messages.success(self.request, f"Asset {label} deleted")
+        return response
+
+
+class StatusListView(PermissionRequiredMixin, ListView):
+    permission_required = "assets.view_status"
+    context_object_name = "statuses"
+
+    def get_queryset(self):
+        # annotate each status with the number of assets that have it.
+        return Status.objects.annotate(asset_count=Count("assets")).order_by("name")
+
+
+class StatusCreateView(PermissionRequiredMixin, CreateView):
+    permission_required = "assets.add_status"
+    model = Status
+    form_class = StatusForm
+    success_url = reverse_lazy("assets:status_list")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, f"Status '{self.object.name}' created")
+        return response
+
+
+class StatusUpdateView(PermissionRequiredMixin, UpdateView):
+    permission_required = "assets.change_status"
+    model = Status
+    form_class = StatusForm
+    success_url = reverse_lazy("assets:status_list")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, f"Status '{self.object.name}' updated")
+        return response
+
+
+class StatusDeleteView(PermissionRequiredMixin, DeleteView):
+    permission_required = "assets.delete_status"
+    model = Status
+    success_url = reverse_lazy("assets:status_list")
+
+    def get_queryset(self):
+        # Built-in statuses are excluded: requesting their delete URL gives a 404.
+        return Status.objects.filter(is_system=False)
+
+    def form_valid(self, form):
+        name = self.object.name
+        try:
+            response = super().form_valid(form)
+        except ProtectedError:
+            # PROTECT on Asset.status blocks the deletion while assets still use it.
+            messages.error(self.request, f"'{name}' is assigned to assets and cannot be deleted")
+            return redirect("assets:status_list")
+        messages.success(self.request, f"Status '{name}' deleted")
         return response

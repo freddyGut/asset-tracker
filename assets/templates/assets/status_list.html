@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Statuses · Asset Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Statuses</h1>
+  {% if perms.assets.add_status %}
+    <a class="btn" href="{% url 'assets:status_create' %}">+ New status</a>
+  {% endif %}
+</div>
+
+<table>
+  <thead>
+    <tr><th>Status</th><th>Assets</th><th>Type</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for status in statuses %}
+      <tr>
+        <td><span class="badge" style="background: {{ status.color }}">{{ status.name }}</span></td>
+        <td><a href="{% url 'assets:asset_list' %}?status={{ status.pk }}">{{ status.asset_count }}</a></td>
+        <td>{% if status.is_system %}Built-in{% else %}Custom{% endif %}</td>
+        <td>
+          {% if perms.assets.change_status %}
+            <a href="{% url 'assets:status_update' status.pk %}">Edit</a>
+          {% endif %}
+          {% if perms.assets.delete_status and not status.is_system %}
+            <a href="{% url 'assets:status_delete' status.pk %}">Delete</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Edit status{% else %}New status{% endif %} · Asset Tracker{% endblock %}
+
+{% block content %}
+<div class="card narrow">
+  <h1>{% if object %}Edit {{ object.name }}{% else %}New status{% endif %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit" class="btn">Save</button>
+    <a href="{% url 'assets:status_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

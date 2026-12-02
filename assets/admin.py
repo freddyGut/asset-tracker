@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Asset, AssetHistory, Category, Location
+from .models import Asset, AssetHistory, Category, Location, Status
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -23,3 +23,7 @@ class AssetAdmin(admin.ModelAdmin):
 class AssetHistoryAdmin(admin.ModelAdmin):
     list_display = ["asset", "event_type", "old_value", "new_value", "user", "timestamp"]
     list_filter = ["event_type"]
+
+@admin.register(Status)
+class StatusAdmin(admin.ModelAdmin):
+    list_display = ["name", "color", "is_system"]

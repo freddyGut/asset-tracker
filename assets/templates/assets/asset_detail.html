@@ -18,7 +18,7 @@
 <div class="card">
   <dl class="details">
     <dt>Status</dt>
-    <dd><span class="badge badge-{{ asset.status }}">{{ asset.get_status_display }}</span></dd>
+    <dd><span class="badge" style="background: {{ asset.status.color }}">{{ asset.status.name }}</span></dd>
     <dt>Category</dt><dd>{{ asset.category }}</dd>
     <dt>Location</dt><dd>{{ asset.location }}</dd>
     <dt>Assigned to</dt><dd>{{ asset.assigned_to|default:"—" }}</dd>
