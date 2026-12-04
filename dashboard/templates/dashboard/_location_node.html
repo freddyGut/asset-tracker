@@ -1,0 +1,26 @@
+<li class="tree-node">
+    <div class="bar-row">
+        <span class="tree-label">
+            {% if node.children %}
+                <button type="button" class="tree-toggle" aria-expanded="false" aria-label="Expand {{ node.name }}">&#9656</button>
+            {% else %}
+                <span class="tree-spacer"></span>
+            {% endif %}
+            <a href="{% url 'assets:asset_list' %}?location={{ node.pk }}">{{ node.name }}</a>
+        </span>
+        <div class="bar" title="{{ node.direct }} here, {{ node.total }} including sub-locations">
+            <div class="bar-fill" style="width: {{ node.direct_percent }}%"></div>
+            <div class="bar-fill bar-fill-sub" style="width: {{ node.sub_percent }}%"></div>
+        </div>
+        <span class="bar-count">
+        {{ node.total }}{% if node.children %} <small class="bar-detail">({{ node.direct }} here)</small>{% endif %}
+        </span>
+    </div>
+    {% if node.children %}
+        <ul class="tree" hidden>
+            {% for child in node.children %}
+                {% include "dashboard/_location_node.html" with node=child %}
+            {% endfor %}
+        </ul>
+    {% endif %}
+</li>

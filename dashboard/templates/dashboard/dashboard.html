@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Dashboard · Asset Tracker{% endblock %}
 
@@ -15,19 +16,24 @@
 </div>
 
 <div class="card">
-  <h2>Assets by location</h2>
-  {% for row in by_location %}
-  <div class="bar-row">
-    <span class="bar-label {% if row.indent == 0 %}bar-label-root{% else %}bar-label-child{% endif %}"
-          style="padding-left: {{ row.indent }}px">
-      {% if row.indent > 0 %}↳ {% endif %}{{ row.name }}
-    </span>
-    <div class="bar"><div class="bar-fill" style="width: {{ row.percent }}%"></div></div>
-    <span class="bar-count">{{ row.total }}</span>
+  <div class="page-header">
+    <h2>Assets by location</h2>
+    <div>
+      <button type="button" class="btn-small" data-tree-action="expand">Expand all</button>
+      <button type="button" class="btn-small" data-tree-action="collapse">Collapse all</button>
+    </div>
   </div>
-  {% empty %}
-    <p class="empty">No locations yet.</p>
-  {% endfor %}
+  <p class="legend">
+    <span class="swatch"></span> in this location
+    <span class="swatch swatch-sub"></span> in sub-locations
+  </p>
+  <ul class="tree" data-tree>
+    {% for node in location_tree %}
+      {% include "dashboard/_location_node.html" %}
+    {% empty %}
+      <li class="empty">No locations yet.</li>
+    {% endfor %}
+  </ul>
 </div>
 
 <div class="grid-2">
@@ -35,8 +41,8 @@
     <h2>Assets by status</h2>
     {% for row in by_status %}
       <div class="bar-row">
-        <a class="bar-label" href="{% url 'assets:asset_list' %}?status={{ row.value }}">{{ row.label }}</a>
-        <div class="bar"><div class="bar-fill" style="width: {{ row.percent }}%"></div></div>
+        <a class="bar-label" href="{% url 'assets:asset_list' %}?status={{ row.pk }}">{{ row.name }}</a>
+        <div class="bar"><div class="bar-fill" style="width: {{ row.percent }}%; background: {{ row.color }}"></div></div>
         <span class="bar-count">{{ row.count }}</span>
       </div>
     {% endfor %}
@@ -75,4 +81,8 @@
     {% endfor %}
   </tbody>
 </table>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/tree.js' %}" defer></script>
 {% endblock %}

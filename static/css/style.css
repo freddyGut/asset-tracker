@@ -36,10 +36,6 @@ th { background: #e4e7eb; }
 .empty { text-align: center; color: #6b7280; }
 
 .badge { padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.8rem; background: #e4e7eb; }
-.badge-available { background: #d1fae5; }
-.badge-in_use { background: #dbeafe; }
-.badge-maintenance { background: #fef3c7; }
-.badge-retired { background: #e5e7eb; color: #6b7280; }
 
 .details { display: grid; grid-template-columns: 160px 1fr; gap: 0.5rem 1rem; margin: 0; }
 .details dt { font-weight: 600; }
@@ -64,3 +60,28 @@ th { background: #e4e7eb; }
 .bar { background: #e4e7eb; border-radius: 999px; height: 10px; overflow: hidden; }
 .bar-fill { background: #1d4ed8; height: 100%; }
 .bar-count { text-align: right; font-weight: 600; }
+
+input[type="color"] { height: 2.5rem; padding: 0.15rem; }
+
+.tree { list-style: none; margin: 0; padding: 0; }
+.tree[hidden] { display: none; }
+.tree .tree { padding-left: 1.5rem; }
+.tree .bar-row { grid-template-columns: minmax(200px, 1.2fr) 2fr 50px; }
+.tree-label { display: flex; align-items: center; gap: 0.25rem; }
+.tree-toggle { width: 1.5rem; height: 1.5rem; border: 0; background: none; cursor: pointer;
+               transition: transform 0.15s; }
+.tree-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.tree-spacer { display: inline-block; width: 1.5rem; }
+
+.btn-small { padding: 0.25rem 0.6rem; border: 1px solid #cbd2d9; background: #fff;
+             border-radius: 4px; cursor: pointer; font: inherit; font-size: 0.85rem; }
+
+.bar { display: flex; }
+.bar-fill-sub { background: #93c5fd; }
+.bar-detail { color: #6b7280; font-weight: 400; }
+.tree .bar-row { grid-template-columns: minmax(200px, 1.2fr) 2fr 110px; }
+
+.legend { color: #6b7280; font-size: 0.85rem; margin: 0 0 0.75rem; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+          background: #1d4ed8; margin-right: 0.25rem; }
+.swatch-sub { background: #93c5fd; margin-left: 0.75rem; }

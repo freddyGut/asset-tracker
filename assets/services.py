@@ -1,4 +1,5 @@
-from .models import AssetHistory
+from collections import defaultdict
+from .models import AssetHistory, Location
 
 # set of field names that represent major changes and deserve their own
 # dedicated history event type, rather than being grouped together
@@ -79,3 +80,20 @@ def log_asset_changes (old, new, user, changed_fields):
     ]
     )
         
+
+def get_location_subtree_ids(location):
+    """ Returns a list of IDs for the given location and all its descendants in the hierarchy. """
+    children = defaultdict(list)
+    for pk, parent_id in Location.objects.values_list("pk", "parent_id"):
+        children[parent_id].append(pk)
+    
+    # depth-first search (DFS) to collect all descendant IDs
+    ids, seen, stack = [], set(), [location.pk]
+    while stack:
+        current = stack.pop()
+        if current in seen:
+            continue
+        seen.add(current)
+        ids.append(current)
+        stack.extend(children[current])
+    return ids

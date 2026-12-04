@@ -8,7 +8,7 @@ from django.views.generic import CreateView, DeleteView, DetailView, ListView, U
 
 from .forms import AssetFilterForm, AssetForm, AssetLimitedForm, StatusForm
 from .models import Asset, AssetHistory, Status
-from .services import log_asset_changes
+from .services import log_asset_changes, get_location_subtree_ids
 
 
 class AssetListView(PermissionRequiredMixin, ListView):
@@ -36,8 +36,9 @@ class AssetListView(PermissionRequiredMixin, ListView):
                 )
             if data["category"]:
                 queryset = queryset.filter(category=data["category"])
+            # all assets in the selected location and its subtree (children, grandchildren, etc.) are included in the results
             if data["location"]:
-                queryset = queryset.filter(location=data["location"])
+                queryset = queryset.filter(location_id__in=get_location_subtree_ids(data["location"]))
             if data["status"]:
                 queryset = queryset.filter(status=data["status"])
 
